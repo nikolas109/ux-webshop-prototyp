@@ -1,0 +1,36 @@
+name: User Story
+description: Neue Funktion aus Nutzersicht
+title: "[Story] "
+labels: ["user-story"]
+body:
+  - type: textarea
+    id: story
+    attributes:
+      label: User Story
+      description: Als <Rolle> möchte ich <Ziel>, damit <Nutzen>.
+      placeholder: Als Kunde möchte ich Produkte nach Preis filtern, damit ich schneller etwas in meinem Budget finde.
+    validations:
+      required: true
+  - type: textarea
+    id: akzeptanz
+    attributes:
+      label: Akzeptanzkriterien
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+    validations:
+      required: true
+  - type: dropdown
+    id: testaufgabe
+    attributes:
+      label: Zugehörige Testaufgabe
+      options:
+        - Produkt finden
+        - Filter nutzen
+        - Warenkorb
+        - Checkout
+        - Keine / Grundgerüst
+  - type: textarea
+    id: notizen
+    attributes:
+      label: Notizen (z. B. Barrierefreiheit, Hinweise für KI-Agenten)
