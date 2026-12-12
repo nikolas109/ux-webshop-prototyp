@@ -32,3 +32,9 @@ git push -u origin feature/12-produktfilter
 
 ## Board-Spalten
 Backlog → To Do → In Progress → Done
+
+## Automatisierung
+- Neue Issues landen automatisch im Board (Workflow „Auto-add“ im Project).
+- `.github/workflows/board-in-progress.yml` setzt Issues auf **In Progress**, sobald ein PR (auch Draft) mit `Closes #nr` geöffnet oder ein Issue zugewiesen wird.
+  Benötigt das Repo-Secret `PROJECT_TOKEN` (Classic PAT mit den Scopes `project` und `repo`).
+- **Done** setzen die eingebauten Board-Workflows beim Schließen des Issues bzw. Mergen des PRs.
