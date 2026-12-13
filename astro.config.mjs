@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig } from 'astro/config';
+import { defineConfig, envField } from 'astro/config';
 import vercel from '@astrojs/vercel';
 
 // Server-Rendering: Jede Seite kommt fertig als HTML vom Server,
@@ -9,4 +9,12 @@ export default defineConfig({
   adapter: vercel(),
   devToolbar: { enabled: false },
   server: { port: 4321 },
+  env: {
+    // Nur serverseitig und zur Laufzeit gelesen (src/lib/db.js). Optional, damit Build und
+    // Seiten ohne Datenbank laufen; fehlen sie, wirft db() DatenbankNichtKonfiguriert.
+    schema: {
+      SUPABASE_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SUPABASE_ANON_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
+  },
 });
