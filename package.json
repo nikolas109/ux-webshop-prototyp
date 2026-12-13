@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Webshop-Prototyp für eine FOM-Projektarbeit: UI und UX für Menschen und KI als Nutzer",
   "engines": {
-    "node": ">=22.23"
+    "node": ">=22.23.4"
   },
   "scripts": {
     "dev": "astro dev",
