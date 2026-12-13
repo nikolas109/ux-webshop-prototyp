@@ -1,6 +1,6 @@
 # Testaufgaben und Erfolgskriterien
 
-Entwurf zu #6. Die Aufgaben bestimmen, welche Produkte in die Seed-Daten (#8) kommen und welche Funktionen der Shop braucht.
+Festgelegt in #6. Die Aufgaben bestimmen, welche Produkte in die Seed-Daten (#8) kommen und welche Funktionen der Shop braucht.
 
 ## Überblick
 
@@ -190,9 +190,9 @@ Die Zeit im Chat-Modus hängt vor allem von der Antwortzeit der KI ab und wird n
 - **#18:** Aufgaben-IDs A1 bis A5; für A5 ist das Ziel `/produkt/trailwerk-daypack-22`.
 - **#19:** Bei `warenkorb_geaendert` den vollständigen Warenkorb in `details` speichern, damit der Endzustand von A4 auswertbar ist.
 
-## Offene Entscheidungen
+## Entscheidungen (13.12.2026)
 
-1. **Formularfehler im Checkout:** natürlich auftretende Fehler messen (Vorschlag) oder einen Fehler einplanen, z. B. über die Testdaten? Ein geplanter Fehler wirkt künstlich und verzerrt die Zeit.
-2. **Paginierung:** keine Aufgabe erzwingt das Blättern. Wer ohne Filter sucht, blättert von selbst. Reicht das?
-3. **Reihenfolge:** fest (Vorschlag) oder A1 bis A3 rotieren?
-4. **Sortiment:** Outdoor und Sport mit erfundenen Marken, damit niemand Vorwissen über echte Marken mitbringt. Passt das?
+1. **Formularfehler im Checkout:** Es wird kein Fehler eingeplant. Gemessen werden Fehler, die natürlich auftreten; ein geplanter Fehler wirkt künstlich und verzerrt die Zeit.
+2. **Paginierung:** Keine Aufgabe erzwingt das Blättern. Wer ohne Filter sucht, blättert von selbst; das wird im Log sichtbar.
+3. **Reihenfolge:** fest A1 → A5 für alle Modi.
+4. **Sortiment:** Outdoor und Sport mit frei erfundenen Marken, damit niemand Vorwissen über echte Marken mitbringt.
