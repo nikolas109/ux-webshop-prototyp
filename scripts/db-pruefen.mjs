@@ -1,5 +1,5 @@
 // Prüft die eingerichtete Supabase-Datenbank nur mit dem Anon-Key, also mit denselben
-// Rechten wie der Shop: Sind alle Seed-Daten da, funktionieren View und Suche, und ist
+// Rechten wie der Shop: Sind alle Seed-Daten da, funktionieren View, Suche und die Funktion produkte_filtern, und ist
 // Schreiben verboten?
 //
 //   npm run db:pruefen        liest SUPABASE_URL und SUPABASE_ANON_KEY aus der Umgebung bzw. .env
@@ -7,6 +7,7 @@
 // Gibt keine Zugangsdaten aus. Läuft nicht in der CI (das Projekt kann pausiert sein).
 
 import { erstelleClient } from '../src/lib/db-client.js';
+import { leseFilter, rpcParameter } from '../src/lib/produktliste.js';
 import { suchFilter, suchWoerter } from '../src/lib/suche.js';
 import { PRODUKTE } from '../supabase/seed/produkte.mjs';
 
@@ -97,6 +98,29 @@ async function suchePruefen(q, erwarteterSlug) {
   );
 }
 
+async function filternPruefen() {
+  // Testaufgabe A2 so, wie die Seite /produkte sie abfragt
+  const query =
+    'kategorie=laufschuhe&farbe=blau&groesse=43&verfuegbar=1&preis_max=90&bewertung_min=4&sort=preis_aufsteigend';
+  const { data, error } = await db.rpc(
+    'produkte_filtern',
+    rpcParameter(leseFilter(new URLSearchParams(query))),
+  );
+  if (error) {
+    const hinweis =
+      error.code === 'PGRST202'
+        ? " (Migration 20261215000000_produkte_filtern.sql ausgeführt? Sonst im SQL Editor: notify pgrst, 'reload schema';)"
+        : '';
+    return ergebnis(false, 'Funktion produkte_filtern', `${error.code} ${error.message}${hinweis}`);
+  }
+  const slugs = data.produkte.map((p) => p.slug).join(', ');
+  ergebnis(
+    data.treffer === 2 && slugs === 'pacevo-swift-run-2, trailwerk-road-pro',
+    'produkte_filtern: A2 liefert Swift Run 2 vor Road Pro',
+    `${data.treffer} Treffer: ${slugs}`,
+  );
+}
+
 async function schreibenVerboten() {
   // Harmlos, falls die Rechte doch falsch wären: Das Update trifft keine Zeile, und der
   // Insert scheitert am Check-Constraint (negativer Preis).
@@ -136,6 +160,7 @@ await produkteVergleichen();
 await viewPruefen();
 await suchePruefen('Flasche', 'feldkind-edelstahl-trinkflasche-750-ml');
 await suchePruefen('schuh pacevo', 'pacevo-swift-run-2');
+await filternPruefen();
 await schreibenVerboten();
 
 console.log(fehler === 0 ? '\nAlles in Ordnung.' : `\n${fehler} Fehler.`);

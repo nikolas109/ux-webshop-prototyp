@@ -5,7 +5,13 @@ import { SEITEN, UNBEKANNT } from './seiten.js';
 // axe und die Messung der Seitenbreite brauchen JavaScript im Browser.
 test.skip(({ javaScriptEnabled }) => !javaScriptEnabled, 'braucht JavaScript für die Prüfung');
 
-for (const pfad of [...SEITEN.map((s) => s.pfad), UNBEKANNT[0]]) {
+// Zusätzlich Zustände der Produktliste (#9): gefiltert mit aktiven Filtern und leer.
+const ZUSTAENDE = [
+  '/produkte?kategorie=laufschuhe&groesse=43&farbe=blau&preis_max=90&bewertung_min=4&verfuegbar=1&sort=preis_aufsteigend',
+  '/produkte?kategorie=jacken&preis_max=1',
+];
+
+for (const pfad of [...SEITEN.map((s) => s.pfad), UNBEKANNT[0], ...ZUSTAENDE]) {
   test(`axe findet keine Verstöße auf ${pfad}`, async ({ page }) => {
     await page.goto(pfad);
     const ergebnis = await new AxeBuilder({ page })

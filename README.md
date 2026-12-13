@@ -31,19 +31,20 @@ npm run dev                        # http://localhost:4321
 
 ## Befehle
 
-| Befehl                | Zweck                                                                                 |
-| --------------------- | ------------------------------------------------------------------------------------- |
-| `npm run dev`         | lokaler Entwicklungsserver auf Port 4321                                              |
-| `npm run build`       | Produktions-Build für Vercel                                                          |
-| `npm run lint`        | ESLint und Prettier-Prüfung                                                           |
-| `npm run format`      | alle Dateien mit Prettier formatieren                                                 |
-| `npm run test`        | Unit-Tests (Vitest)                                                                   |
-| `npm run test:e2e`    | Playwright: Seiten und Abläufe einmal mit, einmal ohne JavaScript, axe-Prüfung        |
-| `npm run check:ki`    | Seiten ohne JavaScript abrufen und prüfen, dass die Kerninhalte im HTML stehen        |
-| `npm run db:seed-sql` | `supabase/seed.sql` aus `supabase/seed/produkte.mjs` neu erzeugen                     |
-| `npm run db:pruefen`  | eingerichtete Supabase-Datenbank mit dem Anon-Key prüfen (Daten, View, Suche, Rechte) |
+| Befehl                | Zweck                                                                                               |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm run dev`         | lokaler Entwicklungsserver auf Port 4321                                                            |
+| `npm run build`       | Produktions-Build für Vercel                                                                        |
+| `npm run lint`        | ESLint und Prettier-Prüfung                                                                         |
+| `npm run format`      | alle Dateien mit Prettier formatieren                                                               |
+| `npm run test`        | Unit-Tests (Vitest)                                                                                 |
+| `npm run test:e2e`    | Playwright: Seiten und Abläufe einmal mit, einmal ohne JavaScript, axe-Prüfung                      |
+| `npm run check:ki`    | Seiten ohne JavaScript abrufen und prüfen, dass die Kerninhalte im HTML stehen                      |
+| `npm run db:seed-sql` | `supabase/seed.sql` aus `supabase/seed/produkte.mjs` neu erzeugen                                   |
+| `npm run db:pruefen`  | eingerichtete Supabase-Datenbank mit dem Anon-Key prüfen (Daten, View, Suche, Produktliste, Rechte) |
 
 `test:e2e` und `check:ki` starten selbst einen lokalen Server und beenden ihn wieder.
+Beide brauchen die eingerichtete Datenbank mit dem festen Seed (die Produktliste liefert sonst 503).
 `check:ki` prüft mit URL auch eine laufende Instanz, z. B. die Vercel-Vorschau:
 `npm run check:ki -- https://…vercel.app`. Die geprüften Seiten stehen in `scripts/check-ki/seiten.mjs`.
 
@@ -66,18 +67,19 @@ wirft `db()` den Fehler `DatenbankNichtKonfiguriert`. Bei neuen Supabase-Projekt
 
 Schema und Seed liegen versioniert unter `supabase/`:
 
-| Datei                                           | Inhalt                                                               |
-| ----------------------------------------------- | -------------------------------------------------------------------- |
-| `supabase/migrations/20261214000000_schema.sql` | Tabellen, View, Indizes, Row Level Security, Rechte                  |
-| `supabase/seed/produkte.mjs`                    | Seed-Daten (Quelle), inkl. aller Produkte aus `docs/testaufgaben.md` |
-| `supabase/seed.sql`                             | daraus erzeugt mit `npm run db:seed-sql`, nicht von Hand ändern      |
+| Datei                                                     | Inhalt                                                               |
+| --------------------------------------------------------- | -------------------------------------------------------------------- |
+| `supabase/migrations/20261214000000_schema.sql`           | Tabellen, View, Indizes, Row Level Security, Rechte                  |
+| `supabase/migrations/20261215000000_produkte_filtern.sql` | Funktion `produkte_filtern` für die Produktliste (#9)                |
+| `supabase/seed/produkte.mjs`                              | Seed-Daten (Quelle), inkl. aller Produkte aus `docs/testaufgaben.md` |
+| `supabase/seed.sql`                                       | daraus erzeugt mit `npm run db:seed-sql`, nicht von Hand ändern      |
 
 Einrichtung (einmalig, ohne Supabase CLI):
 
 1. Supabase-Projekt in der Region Frankfurt (`eu-central-1`) anlegen. Die Migration legt `pg_trgm` im Schema
    `extensions` an; ist die Erweiterung schon in einem anderen Schema aktiv (z. B. `public`), vorher dorthin verschieben
    (`alter extension pg_trgm set schema extensions`).
-2. Im Dashboard unter SQL Editor zuerst die Migration, dann `supabase/seed.sql` ausführen.
+2. Im Dashboard unter SQL Editor zuerst die Migrationen in der Reihenfolge ihrer Zeitstempel, dann `supabase/seed.sql` ausführen.
    Der Seed leert beide Tabellen und spielt alles neu ein. Er kann erneut laufen, solange keine andere Tabelle
    auf Produkte oder Varianten verweist; sobald es Bestellungen gibt (#13/#14), nicht mehr ohne Prüfung ausführen.
 3. `SUPABASE_URL` und `SUPABASE_ANON_KEY` (Project Settings → API) in die `.env`, in Vercel
@@ -102,7 +104,13 @@ findet Wortteile in Name, Beschreibung und Marke per `ilike`, beschleunigt durch
 committen und `seed.sql` im SQL Editor erneut ausführen. Die Unit-Tests prüfen die Testaufgaben
 (`scripts/seed/testaufgaben.test.mjs`) und spielen Migration und Seed in ein lokales Postgres (PGlite) ein.
 
-**Schema ändern:** nur als neue Datei unter `supabase/migrations/` mit Zeitstempel im Namen. Neue Spalten in
+**Produktliste:** `/produkte` ruft die Funktion `produkte_filtern` auf (per `rpc`, nur für `anon` freigegeben).
+Sie filtert, sortiert und liefert eine Seite samt Trefferzahl in einer Abfrage. Größe, Farbe und „nur verfügbare“
+gelten für dieselbe Variante; jede Sortierung endet mit `id`, damit beim Blättern nichts doppelt erscheint oder fehlt.
+Meldet die API nach dem Einspielen `PGRST202` (Funktion nicht gefunden), im SQL Editor `notify pgrst, 'reload schema';` ausführen.
+
+**Schema ändern:** nur als neue Datei unter `supabase/migrations/` mit Zeitstempel im Namen. Jede neue Migration
+einmal im SQL Editor ausführen (vor dem Merge, damit Vorschau und CI sie schon nutzen). Neue Spalten in
 `products` erscheinen erst in `products_mit_verfuegbarkeit`, wenn die Migration die View neu anlegt
 (`create or replace view`), denn `p.*` wird beim Anlegen festgeschrieben.
 
@@ -124,6 +132,26 @@ und `npm run db:pruefen` ausführen.
 Unbekannte Adressen liefern 404 mit eigener Fehlerseite.
 Zustand steht in der URL. Feste Parameter: `q` (Suchbegriff), `kategorie`, `marke`, `groesse`, `farbe`,
 `preis_min`, `preis_max` (in Euro), `bewertung_min`, `verfuegbar`, `sort`, `seite`.
+
+Parameter der Produktliste `/produkte` (Logik in `src/lib/produktliste.js`). Ungültige oder unbekannte Werte
+werden ignoriert, die Seite antwortet trotzdem mit 200. Groß- und Kleinschreibung sowie Umlaute spielen keine Rolle
+(`farbe=Weiß` = `farbe=weiss`).
+
+| Parameter       | Werte                                                                                                                        | Beispiel                 |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| `q`             | Suchbegriff; jedes Wort muss in Name, Beschreibung oder Marke vorkommen                                                      | `q=Trinkflasche`         |
+| `kategorie`     | `laufschuhe`, `wanderschuhe`, `jacken`, `funktionsshirts`, `rucksaecke`, `zubehoer`                                          | `kategorie=laufschuhe`   |
+| `marke`         | `alpenfink`, `feldkind`, `nordlauf`, `pacevo`, `trailwerk`                                                                   | `marke=pacevo`           |
+| `groesse`       | `39` bis `46`, `XS` bis `XXL`, `S/M`, `L/XL`, `39-42`, `43-46`                                                               | `groesse=43`             |
+| `farbe`         | `blau`, `grau`, `dunkelgrau`, `schwarz`, `weiss`, `rot`, `gelb`, `gruen`, `oliv`, `braun`                                    | `farbe=blau`             |
+| `preis_min`     | Euro, Komma oder Punkt, bis zwei Nachkommastellen                                                                            | `preis_min=20`           |
+| `preis_max`     | wie `preis_min`                                                                                                              | `preis_max=79.95`        |
+| `bewertung_min` | Sterne über 0 bis 5, eine Nachkommastelle                                                                                    | `bewertung_min=4`        |
+| `verfuegbar`    | `1`: nur Produkte, bei denen die gewählte Größe und Farbe auf Lager ist                                                      | `verfuegbar=1`           |
+| `sort`          | `relevanz` (nur mit `q`, dann Standard), `neuheit` (Standard ohne `q`), `preis_aufsteigend`, `preis_absteigend`, `bewertung` | `sort=preis_aufsteigend` |
+| `seite`         | Seitennummer ab 1, 24 Produkte je Seite                                                                                      | `seite=2`                |
+
+Beispiel (Testaufgabe A2): `/produkte?kategorie=laufschuhe&farbe=blau&groesse=43&verfuegbar=1&preis_max=90&bewertung_min=4&sort=preis_aufsteigend`
 
 Alle Seiten tragen `<meta name="robots" content="noindex">`. Die `robots.txt` sperrt bewusst nichts,
 damit ChatGPT und Claude die Seiten abrufen können.

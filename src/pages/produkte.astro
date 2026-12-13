@@ -1,14 +1,284 @@
 ---
+// Produktliste mit Suche, Filtern und Sortierung (#9).
+// Alles steht in der URL und kommt fertig als HTML vom Server; das Filterformular ist ein
+// normales GET-Formular. Filtern und Sortieren übernimmt die Datenbankfunktion produkte_filtern.
 import Layout from '../layouts/Layout.astro';
+import { db } from '../lib/db.js';
+import { bewertungText, preisText } from '../lib/format.js';
+import {
+  BEWERTUNG_STUFEN,
+  OPTIONEN,
+  SORTIERUNGEN,
+  aktiveFilter,
+  bereichText,
+  centAlsEuro,
+  hatFilter,
+  leseFilter,
+  listenUrl,
+  rpcParameter,
+  sterneText,
+  trefferText,
+  urlWert,
+  zuruecksetzenUrl,
+} from '../lib/produktliste.js';
 
-const suchbegriff = (Astro.url.searchParams.get('q') ?? '').trim();
-const ueberschrift = suchbegriff ? `Suchergebnisse für „${suchbegriff}“` : 'Alle Produkte';
+/**
+ * @typedef {Object} Karte
+ * @property {string} slug
+ * @property {string} name
+ * @property {number} preis_cent
+ * @property {number} bewertung
+ * @property {number} anzahl_bewertungen
+ * @property {string} bild_url
+ * @property {string} bild_alt
+ * @property {boolean} verfuegbar
+ */
+
+const DB_ZEITLIMIT_MS = 8000;
+
+const filter = leseFilter(Astro.url.searchParams);
+const ueberschrift = filter.q ? `Suchergebnisse für „${filter.q}“` : 'Alle Produkte';
+
+/** @type {{ treffer: number, produkte: Karte[] } | null} */
+let ergebnis = null;
+try {
+  // Ohne Zeitlimit liefe eine hängende Anfrage (z. B. pausiertes Projekt) ins Limit von Vercel (504).
+  const { data, error } = await db()
+    .rpc('produkte_filtern', rpcParameter(filter))
+    .abortSignal(AbortSignal.timeout(DB_ZEITLIMIT_MS));
+  if (error) {
+    // nur Code und Meldung der Datenbank, keine Anfragedaten
+    console.error('produkte_filtern fehlgeschlagen:', error.code, error.message);
+  } else {
+    ergebnis = data;
+  }
+} catch (fehler) {
+  console.error('produkte_filtern nicht möglich:', fehler instanceof Error ? fehler.name : fehler);
+}
+if (!ergebnis) Astro.response.status = 503;
+
+const bereich = ergebnis
+  ? bereichText(ergebnis.treffer, filter.seite, ergebnis.produkte.length)
+  : '';
+const aktive = aktiveFilter(filter);
+const zuruecksetzen = zuruecksetzenUrl(filter);
+const ersteSeite = listenUrl(filter);
+const sortierungen = SORTIERUNGEN.filter((s) => !s.nurMitSuche || filter.woerter.length > 0);
+const bewertungStufen = [...new Set([...BEWERTUNG_STUFEN, filter.bewertungMin ?? 4])].sort(
+  (a, b) => b - a,
+);
+const gewaehlt = {
+  kategorie: filter.kategorie ?? '',
+  marke: filter.marke ? urlWert.marke(filter.marke) : '',
+  groesse: filter.groesse ? urlWert.groesse(filter.groesse) : '',
+  farbe: filter.farbe ? urlWert.farbe(filter.farbe) : '',
+};
+const auswahlfelder = [
+  { name: 'kategorie', label: 'Kategorie', alle: 'Alle Kategorien' },
+  { name: 'marke', label: 'Marke', alle: 'Alle Marken' },
+  { name: 'groesse', label: 'Größe', alle: 'Alle Größen' },
+  { name: 'farbe', label: 'Farbe', alle: 'Alle Farben' },
+];
 ---
 
 <Layout titel={ueberschrift}>
   <h1>{ueberschrift}</h1>
-  <p class="hinweis">
-    Die Produktliste ist noch im Aufbau. Hier erscheinen bald alle Produkte mit Suche, Filtern und
-    Sortierung.
-  </p>
+
+  <div class="produktliste">
+    <section class="filter" aria-labelledby="filter-titel">
+      <h2 id="filter-titel">Filter und Sortierung</h2>
+      <form action="/produkte" method="get" class="filter__formular">
+        {filter.q && <input type="hidden" name="q" value={filter.q} />}
+
+        {auswahlfelder.map((feld) => (
+          <div class="feld">
+            <label for={`filter-${feld.name}`}>{feld.label}</label>
+            <select id={`filter-${feld.name}`} name={feld.name}>
+              <option value="">{feld.alle}</option>
+              {OPTIONEN[feld.name].map((option) => (
+                <option value={option.wert} selected={option.wert === gewaehlt[feld.name]}>
+                  {option.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        ))}
+
+        <fieldset class="feldgruppe">
+          <legend>Preis in Euro</legend>
+          <div class="feldgruppe__zeile">
+            <div class="feld">
+              <label for="filter-preis-min">Preis von</label>
+              <input
+                id="filter-preis-min"
+                type="number"
+                name="preis_min"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                value={filter.preisMinCent === null ? '' : centAlsEuro(filter.preisMinCent)}
+              />
+            </div>
+            <div class="feld">
+              <label for="filter-preis-max">Preis bis</label>
+              <input
+                id="filter-preis-max"
+                type="number"
+                name="preis_max"
+                min="0"
+                step="0.01"
+                inputmode="decimal"
+                value={filter.preisMaxCent === null ? '' : centAlsEuro(filter.preisMaxCent)}
+              />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="feldgruppe">
+          <legend>Mindestbewertung</legend>
+          <div class="option">
+            <input
+              id="filter-bewertung-alle"
+              type="radio"
+              name="bewertung_min"
+              value=""
+              checked={filter.bewertungMin === null}
+            />
+            <label for="filter-bewertung-alle">Alle Bewertungen</label>
+          </div>
+          {bewertungStufen.map((stufe) => (
+            <div class="option">
+              <input
+                id={`filter-bewertung-${String(stufe).replace('.', '-')}`}
+                type="radio"
+                name="bewertung_min"
+                value={String(stufe)}
+                checked={filter.bewertungMin === stufe}
+              />
+              <label for={`filter-bewertung-${String(stufe).replace('.', '-')}`}>
+                Mindestens {sterneText(stufe)}
+              </label>
+            </div>
+          ))}
+        </fieldset>
+
+        <div class="option">
+          <input
+            id="filter-verfuegbar"
+            type="checkbox"
+            name="verfuegbar"
+            value="1"
+            checked={filter.verfuegbar}
+          />
+          <label for="filter-verfuegbar">Nur verfügbare Produkte</label>
+        </div>
+
+        <div class="feld">
+          <label for="filter-sort">Sortierung</label>
+          <select id="filter-sort" name="sort">
+            {sortierungen.map((s) => (
+              <option value={s.wert} selected={s.wert === filter.sort}>
+                {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button type="submit">Filter anwenden</button>
+      </form>
+    </section>
+
+    <section class="ergebnis" aria-labelledby="ergebnis-titel">
+      {ergebnis === null ? (
+        <>
+          <h2 id="ergebnis-titel">Produkte können gerade nicht geladen werden</h2>
+          <p class="hinweis hinweis--fehler">
+            Die Datenbank ist im Moment nicht erreichbar. Bitte versuchen Sie es in einigen Minuten
+            erneut.
+          </p>
+        </>
+      ) : (
+        <>
+          <h2 id="ergebnis-titel">{trefferText(ergebnis.treffer)}</h2>
+          {bereich && <p class="bereich">{bereich}</p>}
+
+          {aktive.length > 0 && (
+            <div class="aktive-filter">
+              <p id="aktive-filter-titel" class="aktive-filter__titel">
+                Aktive Filter:
+              </p>
+              <ul aria-labelledby="aktive-filter-titel">
+                {aktive.map((eintrag) => (
+                  <li>
+                    <a href={eintrag.href}>{eintrag.text} entfernen</a>
+                  </li>
+                ))}
+              </ul>
+              {hatFilter(filter) && <a href={zuruecksetzen}>Alle Filter zurücksetzen</a>}
+            </div>
+          )}
+
+          {ergebnis.treffer === 0 && (
+            <div class="hinweis">
+              <p>
+                Keine Produkte gefunden.{' '}
+                {hatFilter(filter)
+                  ? 'Kein Produkt passt zu allen gewählten Filtern.'
+                  : `Kein Produkt passt zum Suchbegriff „${filter.q}“.`}
+              </p>
+              {hatFilter(filter) ? (
+                <p>
+                  <a href={zuruecksetzen}>Alle Filter zurücksetzen</a> oder einzelne Filter oben
+                  entfernen.
+                </p>
+              ) : (
+                <p>
+                  <a href="/produkte">Alle Produkte ansehen</a>
+                </p>
+              )}
+            </div>
+          )}
+
+          {ergebnis.treffer > 0 && ergebnis.produkte.length === 0 && (
+            <p class="hinweis">
+              Auf Seite {filter.seite} gibt es keine Produkte mehr.{' '}
+              <a href={ersteSeite}>Zur ersten Seite</a>
+            </p>
+          )}
+
+          {ergebnis.produkte.length > 0 && (
+            <ul class="karten">
+              {ergebnis.produkte.map((produkt) => (
+                <li class="karte">
+                  <img
+                    class="karte__bild"
+                    src={produkt.bild_url}
+                    alt={produkt.bild_alt}
+                    width="320"
+                    height="240"
+                    loading="lazy"
+                  />
+                  <h3 class="karte__name">
+                    <a href={`/produkt/${produkt.slug}`}>{produkt.name}</a>
+                  </h3>
+                  <p class="karte__preis">{preisText(produkt.preis_cent)}</p>
+                  <p class="karte__bewertung">
+                    {bewertungText(produkt.bewertung, produkt.anzahl_bewertungen)}
+                  </p>
+                  <p
+                    class:list={[
+                      'karte__verfuegbarkeit',
+                      produkt.verfuegbar ? 'ist-verfuegbar' : 'ist-ausverkauft',
+                    ]}
+                  >
+                    {produkt.verfuegbar ? 'Verfügbar' : 'Ausverkauft'}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+    </section>
+  </div>
 </Layout>

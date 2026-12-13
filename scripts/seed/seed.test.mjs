@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { KATEGORIEN, MARKEN } from '../../src/lib/kategorien.js';
+import { FARBEN, GROESSEN, KATEGORIEN, MARKEN } from '../../src/lib/kategorien.js';
 import {
   KLEIDERGROESSEN,
   PRODUKTE,
@@ -193,5 +193,14 @@ describe('slugify', () => {
     expect(slugify('Alpenfink Gipfelstürmer')).toBe('alpenfink-gipfelstuermer');
     expect(slugify('Alpenfink Trekking 55+10')).toBe('alpenfink-trekking-55-10');
     expect(slugify('Weiß')).toBe('weiss');
+  });
+});
+
+describe('Seed-Daten und Filterlisten', () => {
+  it('nutzt genau die Farben und Größen, die der Filter anbietet', () => {
+    const farben = new Set(alleVarianten.map((v) => v.farbe).filter(Boolean));
+    const groessen = new Set(alleVarianten.map((v) => v.groesse).filter(Boolean));
+    expect(farben).toEqual(new Set(FARBEN));
+    expect(groessen).toEqual(new Set(GROESSEN));
   });
 });

@@ -23,3 +23,39 @@ export const MARKEN = Object.freeze(['Alpenfink', 'Feldkind', 'Nordlauf', 'Pacev
 export function kategorieName(schluessel) {
   return KATEGORIEN.find((k) => k.schluessel === schluessel)?.name;
 }
+
+/** Farben der Varianten (Spalte product_variants.farbe) in Anzeigereihenfolge für den Filter. */
+export const FARBEN = Object.freeze([
+  'Blau',
+  'Grau',
+  'Dunkelgrau',
+  'Schwarz',
+  'Weiß',
+  'Rot',
+  'Gelb',
+  'Grün',
+  'Oliv',
+  'Braun',
+]);
+
+/** Größen der Varianten (Spalte product_variants.groesse) in Anzeigereihenfolge für den Filter. */
+export const GROESSEN = Object.freeze([
+  '39',
+  '40',
+  '41',
+  '42',
+  '43',
+  '44',
+  '45',
+  '46',
+  'XS',
+  'S',
+  'M',
+  'L',
+  'XL',
+  'XXL',
+  'S/M',
+  'L/XL',
+  '39–42',
+  '43–46',
+]);
