@@ -14,15 +14,15 @@ if [ -n "${PR_NUMBER:-}" ]; then
   issues=$(gh api graphql -f owner="$owner" -f name="$name" -F pr="$PR_NUMBER" -f query='
     query($owner:String!,$name:String!,$pr:Int!){
       repository(owner:$owner,name:$name){
-        pullRequest(number:$pr){ closingIssuesReferences(first:20){ nodes{ id number } } }
+        pullRequest(number:$pr){ closingIssuesReferences(first:20){ nodes{ id number state } } }
       }
-    }' --jq '.data.repository.pullRequest.closingIssuesReferences.nodes[] | "\(.id) \(.number)"')
+    }' --jq '.data.repository.pullRequest.closingIssuesReferences.nodes[] | select(.state == "OPEN") | "\(.id) \(.number)"')
 else
   issues=$(gh api "repos/$REPO/issues/$ISSUE_NUMBER" --jq '"\(.node_id) \(.number)"')
 fi
 
 if [ -z "$issues" ]; then
-  echo "Keine verknüpften Issues (\"Closes #nr\" im PR-Text fehlt?). Nichts zu tun."
+  echo "Keine offenen verknüpften Issues (\"Closes #nr\" fehlt oder Issue schon geschlossen). Nichts zu tun."
   exit 0
 fi
 
