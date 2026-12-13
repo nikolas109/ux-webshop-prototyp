@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SHOP_NAME, seitenTitel, warenkorbLinkText } from './seite.js';
+import { SHOP_NAME, bereinigterPfad, seitenTitel, warenkorbLinkText } from './seite.js';
 
 describe('seitenTitel', () => {
   it('hängt den Shopnamen an den Seitentitel an', () => {
@@ -29,5 +29,22 @@ describe('warenkorbLinkText', () => {
     expect(warenkorbLinkText(1.5)).toBe('Warenkorb (0 Artikel)');
     expect(warenkorbLinkText(undefined)).toBe('Warenkorb (0 Artikel)');
     expect(warenkorbLinkText(Number.NaN)).toBe('Warenkorb (0 Artikel)');
+  });
+});
+
+describe('bereinigterPfad', () => {
+  it('entfernt den abschließenden Schrägstrich', () => {
+    expect(bereinigterPfad('/produkte/')).toBe('/produkte');
+    expect(bereinigterPfad('/produkt/xyz//')).toBe('/produkt/xyz');
+  });
+
+  it('lässt die Startseite als „/“ stehen', () => {
+    expect(bereinigterPfad('/')).toBe('/');
+    expect(bereinigterPfad('')).toBe('/');
+  });
+
+  it('dekodiert Umlaute und lässt ungültige Kodierung stehen', () => {
+    expect(bereinigterPfad('/produkt/sch%C3%BCh/')).toBe('/produkt/schüh');
+    expect(bereinigterPfad('/produkt/%E0%A4%A')).toBe('/produkt/%E0%A4%A');
   });
 });

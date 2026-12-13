@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { FOOTER_HINWEIS as FOOTER } from '../../src/lib/seite.js';
 import { SEITEN, UNBEKANNT } from './seiten.js';
-
-const FOOTER = 'Prototyp für eine Studienarbeit, keine echten Bestellungen';
 
 for (const { pfad, h1 } of SEITEN) {
   test.describe(`Seite ${pfad}`, () => {
@@ -83,6 +82,7 @@ for (const pfad of UNBEKANNT) {
     const antwort = await page.goto(pfad);
     expect(antwort?.status()).toBe(404);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Seite nicht gefunden');
+    await expect(page.getByRole('main')).toContainText(`Die Adresse ${pfad} gibt es`);
     await expect(
       page.getByRole('main').getByRole('link', { name: 'Zur Startseite' }),
     ).toBeVisible();

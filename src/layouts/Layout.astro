@@ -2,7 +2,13 @@
 // Gemeinsames Layout aller Seiten. Bewusst ohne Client-JavaScript:
 // Navigation und Suche sind normale Links bzw. ein GET-Formular.
 import '../styles/global.css';
-import { FOOTER_HINWEIS, SHOP_NAME, seitenTitel, warenkorbLinkText } from '../lib/seite.js';
+import {
+  FOOTER_HINWEIS,
+  SHOP_NAME,
+  bereinigterPfad,
+  seitenTitel,
+  warenkorbLinkText,
+} from '../lib/seite.js';
 
 /**
  * @typedef {Object} Props
@@ -16,7 +22,8 @@ const {
   warenkorbAnzahl = 0,
 } = Astro.props;
 
-const pfad = Astro.url.pathname.replace(/\/+$/, '') || '/';
+// originPathname bleibt auch nach Astro.rewrite() die aufgerufene Adresse.
+const pfad = bereinigterPfad(Astro.originPathname);
 const suchbegriff = Astro.url.searchParams.get('q') ?? '';
 
 const navigation = [

@@ -1,13 +1,16 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import { bereinigterPfad } from '../lib/seite.js';
 
 Astro.response.status = 404;
+// Nach Astro.rewrite('/404') zeigt Astro.url auf /404; originPathname ist die aufgerufene Adresse.
+const adresse = bereinigterPfad(Astro.originPathname);
 ---
 
 <Layout titel="Seite nicht gefunden">
   <h1>Seite nicht gefunden</h1>
   <p>
-    Die Adresse <code>{Astro.url.pathname}</code> gibt es in diesem Shop nicht.
+    Die Adresse <code>{adresse}</code> gibt es in diesem Shop nicht.
   </p>
   <ul>
     <li>
