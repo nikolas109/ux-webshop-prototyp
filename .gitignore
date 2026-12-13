@@ -1,0 +1,22 @@
+# Abhängigkeiten und Build
+node_modules/
+dist/
+.astro/
+.vercel/
+
+# Umgebungsvariablen (Vorlage .env.example bleibt im Repo)
+.env
+.env.*
+!.env.example
+
+# Tests
+test-results/
+playwright-report/
+coverage/
+
+# Lokale Claude-Code-Einstellungen
+.claude/settings.local.json
+
+# System
+.DS_Store
+Thumbs.db
