@@ -13,8 +13,6 @@ Die Aufgaben stehen als Issues in `nikolas109/ux-webshop-prototyp`, gesammelt im
 - Hosting auf Vercel (Hobby); jeder Pull Request bekommt eine Vorschau-URL
 - Tests: Vitest (Unit), Playwright mit axe (End-to-End und Barrierefreiheit)
 
-Bis #7 umgesetzt ist, gibt es noch keinen Anwendungscode.
-
 ## Befehle
 
 | Befehl                            | Zweck                                                                          |
@@ -26,7 +24,7 @@ Bis #7 umgesetzt ist, gibt es noch keinen Anwendungscode.
 | `npm run test:e2e`                | Playwright: Abläufe mit und ohne JavaScript, axe-Prüfung                       |
 | `npm run check:ki`                | Seiten ohne JavaScript abrufen und prüfen, dass die Kerninhalte im HTML stehen |
 
-Die Skripte entstehen in #7. Fehlt eines, nicht improvisieren, sondern im Pull Request erwähnen.
+Fehlt ein Skript, nicht improvisieren, sondern im Pull Request erwähnen.
 
 ## Regeln für UI und UX (Mensch und KI)
 
