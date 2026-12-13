@@ -34,10 +34,11 @@ export function sichtbarerText(html) {
 /**
  * Prüft eine Seite auf die Kerninhalte des gemeinsamen Layouts.
  * @param {string} html rohes HTML der Antwort
- * @param {{ status: number, erwarteterStatus?: number, texte?: string[] }} optionen
+ * @param {{ status: number, erwarteterStatus?: number, texte?: string[], nichtTexte?: string[] }} optionen
+ *   texte: müssen im sichtbaren Text stehen; nichtTexte: dürfen nicht darin stehen
  * @returns {string[]} Mängel
  */
-export function pruefeSeite(html, { status, erwarteterStatus = 200, texte = [] }) {
+export function pruefeSeite(html, { status, erwarteterStatus = 200, texte = [], nichtTexte = [] }) {
   const maengel = [];
   const markup = ohneSkripteUndStyles(html);
   const text = sichtbarerText(html);
@@ -92,6 +93,12 @@ export function pruefeSeite(html, { status, erwarteterStatus = 200, texte = [] }
   for (const erwartet of texte) {
     if (!text.includes(erwartet)) {
       maengel.push(`Text „${erwartet}“ steht nicht im HTML`);
+    }
+  }
+
+  for (const verboten of nichtTexte) {
+    if (text.includes(verboten)) {
+      maengel.push(`Text „${verboten}“ steht im HTML, sollte aber fehlen`);
     }
   }
 

@@ -87,6 +87,13 @@ describe('pruefeSeite', () => {
       'Text „Laufschuh X“ steht nicht im HTML',
     );
   });
+
+  it('meldet Texte, die nicht im HTML stehen dürfen', () => {
+    expect(pruefeSeite(gut, { status: 200, nichtTexte: ['Warenkorb ist leer'] })).toContain(
+      'Text „Warenkorb ist leer“ steht im HTML, sollte aber fehlen',
+    );
+    expect(pruefeSeite(gut, { status: 200, nichtTexte: ['Laufschuh X'] })).toEqual([]);
+  });
 });
 
 describe('sichtbarerText', () => {
