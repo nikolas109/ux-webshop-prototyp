@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   OPTIONEN,
   aktiveFilter,
+  bereichText,
   centAlsEuro,
   euroInCent,
   hatFilter,
@@ -64,6 +65,9 @@ describe('leseFilter', () => {
     expect(lies('groesse=39–42').groesse).toBe('39–42');
     expect(lies('groesse=s/m').groesse).toBe('S/M');
     expect(lies('kategorie=Laufschuhe').kategorie).toBe('laufschuhe');
+    expect(lies('kategorie=Rucksäcke').kategorie).toBe('rucksaecke');
+    expect(lies('kategorie=zubehör').kategorie).toBe('zubehoer');
+    expect(lies('kategorie=ZUBEHOER').kategorie).toBe('zubehoer');
   });
 
   it.each([
@@ -219,6 +223,13 @@ describe('zuruecksetzenUrl und hatFilter', () => {
 });
 
 describe('Texte', () => {
+  it('nennt den angezeigten Bereich nur, wenn es mehrere Seiten gibt', () => {
+    expect(bereichText(90, 1, 24)).toBe('Angezeigt: Produkte 1–24 von 90 (Seite 1 von 4)');
+    expect(bereichText(90, 4, 18)).toBe('Angezeigt: Produkte 73–90 von 90 (Seite 4 von 4)');
+    expect(bereichText(24, 1, 24)).toBe('');
+    expect(bereichText(90, 9, 0)).toBe('');
+  });
+
   it('nennt die Trefferzahl in Einzahl und Mehrzahl', () => {
     expect(trefferText(0)).toBe('0 Produkte');
     expect(trefferText(1)).toBe('1 Produkt');

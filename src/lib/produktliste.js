@@ -148,7 +148,11 @@ export function standardSortierung(woerter) {
 export function leseFilter(params) {
   const q = (params.get('q') ?? '').trim();
   const woerter = suchWoerter(q);
-  const kategorie = params.get('kategorie')?.trim().toLowerCase() ?? '';
+  const kategorieEingabe = vereinheitlicht(params.get('kategorie') ?? '');
+  const kategorie =
+    KATEGORIEN.find(
+      (k) => k.schluessel === kategorieEingabe || vereinheitlicht(k.name) === kategorieEingabe,
+    )?.schluessel ?? '';
 
   const sortWert = params.get('sort')?.trim().toLowerCase() ?? '';
   const sortierung = SORTIERUNGEN.find((s) => s.wert === sortWert);
@@ -157,7 +161,7 @@ export function leseFilter(params) {
   return {
     q: woerter.length > 0 ? q : '',
     woerter,
-    kategorie: kategorieName(kategorie) ? kategorie : null,
+    kategorie: kategorie || null,
     marke: finde(MARKEN, params.get('marke')),
     groesse: finde(GROESSEN, params.get('groesse')),
     farbe: finde(FARBEN, params.get('farbe')),
@@ -294,6 +298,21 @@ export function sterneText(bewertung) {
  */
 export function trefferText(anzahl) {
   return anzahl === 1 ? '1 Produkt' : `${anzahl.toLocaleString('de-DE')} Produkte`;
+}
+
+/**
+ * Welche Treffer die aktuelle Seite zeigt, z. B. „Angezeigt: Produkte 1–24 von 90 (Seite 1 von 4)“.
+ * @param {number} treffer alle Treffer
+ * @param {number} seite aktuelle Seite
+ * @param {number} anzahl Produkte auf dieser Seite
+ * @param {number} [seitengroesse]
+ * @returns {string} leer, wenn alle Treffer auf eine Seite passen oder die Seite leer ist
+ */
+export function bereichText(treffer, seite, anzahl, seitengroesse = SEITENGROESSE) {
+  if (anzahl === 0 || treffer <= seitengroesse) return '';
+  const von = (seite - 1) * seitengroesse + 1;
+  const seiten = Math.ceil(treffer / seitengroesse);
+  return `Angezeigt: Produkte ${von}–${von + anzahl - 1} von ${treffer} (Seite ${seite} von ${seiten})`;
 }
 
 /** Optionen für die Auswahlfelder im Filterformular. */

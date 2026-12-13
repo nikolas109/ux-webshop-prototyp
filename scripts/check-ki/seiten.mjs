@@ -11,6 +11,7 @@ export const SEITEN = [
     texte: [
       'Alle Produkte',
       `${PRODUKTE.length} Produkte`,
+      `Angezeigt: Produkte 1–24 von ${PRODUKTE.length}`,
       'Filter anwenden',
       'Preis in Euro',
       'Mindestbewertung',

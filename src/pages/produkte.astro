@@ -10,6 +10,7 @@ import {
   OPTIONEN,
   SORTIERUNGEN,
   aktiveFilter,
+  bereichText,
   centAlsEuro,
   hatFilter,
   leseFilter,
@@ -33,13 +34,18 @@ import {
  * @property {boolean} verfuegbar
  */
 
+const DB_ZEITLIMIT_MS = 8000;
+
 const filter = leseFilter(Astro.url.searchParams);
 const ueberschrift = filter.q ? `Suchergebnisse für „${filter.q}“` : 'Alle Produkte';
 
 /** @type {{ treffer: number, produkte: Karte[] } | null} */
 let ergebnis = null;
 try {
-  const { data, error } = await db().rpc('produkte_filtern', rpcParameter(filter));
+  // Ohne Zeitlimit liefe eine hängende Anfrage (z. B. pausiertes Projekt) ins Limit von Vercel (504).
+  const { data, error } = await db()
+    .rpc('produkte_filtern', rpcParameter(filter))
+    .abortSignal(AbortSignal.timeout(DB_ZEITLIMIT_MS));
   if (error) {
     // nur Code und Meldung der Datenbank, keine Anfragedaten
     console.error('produkte_filtern fehlgeschlagen:', error.code, error.message);
@@ -51,6 +57,9 @@ try {
 }
 if (!ergebnis) Astro.response.status = 503;
 
+const bereich = ergebnis
+  ? bereichText(ergebnis.treffer, filter.seite, ergebnis.produkte.length)
+  : '';
 const aktive = aktiveFilter(filter);
 const zuruecksetzen = zuruecksetzenUrl(filter);
 const ersteSeite = listenUrl(filter);
@@ -191,6 +200,7 @@ const auswahlfelder = [
       ) : (
         <>
           <h2 id="ergebnis-titel">{trefferText(ergebnis.treffer)}</h2>
+          {bereich && <p class="bereich">{bereich}</p>}
 
           {aktive.length > 0 && (
             <div class="aktive-filter">
@@ -210,7 +220,12 @@ const auswahlfelder = [
 
           {ergebnis.treffer === 0 && (
             <div class="hinweis">
-              <p>Keine Produkte gefunden. Kein Produkt passt zu allen gewählten Filtern.</p>
+              <p>
+                Keine Produkte gefunden.{' '}
+                {hatFilter(filter)
+                  ? 'Kein Produkt passt zu allen gewählten Filtern.'
+                  : `Kein Produkt passt zum Suchbegriff „${filter.q}“.`}
+              </p>
               {hatFilter(filter) ? (
                 <p>
                   <a href={zuruecksetzen}>Alle Filter zurücksetzen</a> oder einzelne Filter oben
