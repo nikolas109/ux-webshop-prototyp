@@ -17,7 +17,7 @@ test('A2: Filter über das Formular finden Swift Run 2 als günstigstes Paar', a
   await page.getByLabel('Preis bis').fill('90');
   await page.getByLabel('Mindestens 4 Sterne').check();
   await page.getByLabel('Nur verfügbare Produkte').check();
-  await page.getByLabel('Sortierung').selectOption({ label: 'Preis aufsteigend' });
+  await page.getByLabel('Sortierung', { exact: true }).selectOption({ label: 'Preis aufsteigend' });
   await page.getByRole('button', { name: 'Filter anwenden' }).click();
 
   await expect(page).toHaveURL(/kategorie=laufschuhe/);
@@ -71,7 +71,7 @@ test('Formular ist mit den Werten aus der URL vorbelegt', async ({ page }) => {
   await expect(page.getByLabel('Preis von')).toHaveValue('');
   await expect(page.getByLabel('Mindestens 4 Sterne')).toBeChecked();
   await expect(page.getByLabel('Nur verfügbare Produkte')).toBeChecked();
-  await expect(page.getByLabel('Sortierung')).toHaveValue('preis_aufsteigend');
+  await expect(page.getByLabel('Sortierung', { exact: true })).toHaveValue('preis_aufsteigend');
 });
 
 test('aktive Filter lassen sich einzeln entfernen', async ({ page }) => {
@@ -109,7 +109,7 @@ test('„Alle Filter zurücksetzen“ entfernt alle Filter und behält die Sorti
 
 test('Suchbegriff bleibt beim Filtern erhalten', async ({ page }) => {
   await page.goto('/produkte?q=Laufschuh');
-  await expect(page.getByLabel('Sortierung')).toHaveValue('relevanz');
+  await expect(page.getByLabel('Sortierung', { exact: true })).toHaveValue('relevanz');
   await page.getByLabel('Farbe').selectOption({ label: 'Rot' });
   await page.getByRole('button', { name: 'Filter anwenden' }).click();
   await expect(page).toHaveURL(/q=Laufschuh/);
@@ -121,7 +121,7 @@ test('Suchbegriff bleibt beim Filtern erhalten', async ({ page }) => {
 
 test('Relevanz gibt es nur mit Suchbegriff, sonst ist Neuheit der Standard', async ({ page }) => {
   await page.goto('/produkte');
-  const sortierung = page.getByLabel('Sortierung');
+  const sortierung = page.getByLabel('Sortierung', { exact: true });
   await expect(sortierung).toHaveValue('neuheit');
   await expect(sortierung.locator('option')).toHaveText([
     'Neueste zuerst',
