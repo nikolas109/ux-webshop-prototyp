@@ -1,10 +1,79 @@
 # UX-Webshop-Prototyp
 
-Minimaler, statischer Webshop-Prototyp für die FOM-Projektarbeit
+Minimaler Webshop-Prototyp für die FOM-Projektarbeit
 „Mensch vs. KI-Agent als Nutzer: Vergleichende Usability-Evaluation eines Webshop-Prototyps“.
 
 Der Shop ist nur Werkzeug für die Evaluation und bleibt bewusst klein:
 Produktliste mit Suche/Filter, Produktdetail, Warenkorb, Checkout (ohne echte Zahlung).
+
+**Live:** _noch nicht verbunden, URL folgt nach dem ersten Vercel-Deployment_
+
+## Stack
+
+- [Astro](https://astro.build) im Server-Modus (`output: 'server'`): Jede Seite kommt fertig als HTML vom Server.
+  ChatGPT und Claude führen im normalen Chat kein JavaScript aus und sehen so denselben Inhalt wie Menschen.
+- Hosting auf [Vercel](https://vercel.com) (Hobby) mit `@astrojs/vercel`, Funktionsregion `fra1` (Frankfurt).
+  Merge in `main` → Live-Deployment, jeder Pull Request bekommt eine Vorschau-URL.
+- [Supabase](https://supabase.com) (Postgres, Region Frankfurt), Zugriff nur serverseitig (ab #8).
+- Tests: [Vitest](https://vitest.dev) (Unit), [Playwright](https://playwright.dev) mit [axe](https://github.com/dequelabs/axe-core) (End-to-End, Barrierefreiheit).
+- ESLint und Prettier.
+
+## Lokal starten
+
+Voraussetzung: Node.js 22.23.4 oder neuer (die GitHub Action nutzt Node 24).
+
+```bash
+npm ci
+cp .env.example .env               # Werte eintragen (siehe unten)
+npx playwright install chromium    # einmalig, für npm run test:e2e
+npm run dev                        # http://localhost:4321
+```
+
+## Befehle
+
+| Befehl             | Zweck                                                                          |
+| ------------------ | ------------------------------------------------------------------------------ |
+| `npm run dev`      | lokaler Entwicklungsserver auf Port 4321                                       |
+| `npm run build`    | Produktions-Build für Vercel                                                   |
+| `npm run lint`     | ESLint und Prettier-Prüfung                                                    |
+| `npm run format`   | alle Dateien mit Prettier formatieren                                          |
+| `npm run test`     | Unit-Tests (Vitest)                                                            |
+| `npm run test:e2e` | Playwright: Seiten und Abläufe einmal mit, einmal ohne JavaScript, axe-Prüfung |
+| `npm run check:ki` | Seiten ohne JavaScript abrufen und prüfen, dass die Kerninhalte im HTML stehen |
+
+`test:e2e` und `check:ki` starten selbst einen lokalen Server und beenden ihn wieder.
+`check:ki` prüft mit URL auch eine laufende Instanz, z. B. die Vercel-Vorschau:
+`npm run check:ki -- https://…vercel.app`. Die geprüften Seiten stehen in `scripts/check-ki/seiten.mjs`.
+
+## Umgebungsvariablen
+
+Vorlage: `.env.example`. Die `.env` wird nie committet.
+
+| Variable            | Zweck                                            |
+| ------------------- | ------------------------------------------------ |
+| `SUPABASE_URL`      | Projekt-URL von Supabase                         |
+| `SUPABASE_ANON_KEY` | öffentlicher Anon-Key (Row Level Security aktiv) |
+
+Beide nur serverseitig verwenden, nie mit `PUBLIC_`-Präfix, und nie den Service-Role-Key.
+Auf Vercel unter Project Settings → Environment Variables eintragen, für die GitHub Action als Repository-Secrets.
+
+## Seiten und URL-Parameter
+
+| URL                             | Seite                              |
+| ------------------------------- | ---------------------------------- |
+| `/`                             | Startseite                         |
+| `/produkte`                     | Produktliste mit Suche und Filtern |
+| `/produkt/[slug]`               | Produktdetail                      |
+| `/warenkorb`                    | Warenkorb                          |
+| `/kasse`                        | Checkout                           |
+| `/bestaetigung/[bestellnummer]` | Bestellbestätigung                 |
+
+Unbekannte Adressen liefern 404 mit eigener Fehlerseite.
+Zustand steht in der URL. Feste Parameter: `q` (Suchbegriff), `kategorie`, `marke`, `groesse`, `farbe`,
+`preis_min`, `preis_max` (in Euro), `bewertung_min`, `verfuegbar`, `sort`, `seite`.
+
+Alle Seiten tragen `<meta name="robots" content="noindex">`. Die `robots.txt` sperrt bewusst nichts,
+damit ChatGPT und Claude die Seiten abrufen können.
 
 ## Testaufgaben (geplant)
 
@@ -39,6 +108,8 @@ Backlog → To Do → In Progress → Done
 ## Automatisierung
 
 - Neue Issues landen automatisch im Board (Workflow „Auto-add“ im Project).
+- `.github/workflows/ci.yml` führt bei jedem Pull Request `lint`, `build`, `test` und `check:ki` aus.
+  Benötigt die Repo-Secrets `SUPABASE_URL` und `SUPABASE_ANON_KEY` (ab #8).
 - `.github/workflows/board-in-progress.yml` setzt Issues auf **In Progress**, sobald ein PR (auch Draft) mit `Closes #nr` geöffnet oder ein Issue zugewiesen wird.
   Benötigt das Repo-Secret `PROJECT_TOKEN` (Classic PAT mit den Scopes `project` und `repo`).
 - **Done** setzen die eingebauten Board-Workflows beim Schließen des Issues bzw. Mergen des PRs.
