@@ -24,6 +24,13 @@ export default [
     },
   },
   {
+    // Playwright-Tests: Callbacks von page.evaluate laufen im Browser.
+    files: ['tests/e2e/**/*.js'],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
+    },
+  },
+  {
     files: ['**/*.astro'],
     languageOptions: {
       // Astro erlaubt return im Frontmatter (z. B. Astro.rewrite, Astro.redirect).
