@@ -113,7 +113,7 @@ Sonst darf kein Produkt alle Kriterien erfüllen und höchstens 79,95 € kosten
 
 > Lege das Funktionsshirt „Alpenfink Basic“ in Größe L und Farbe Schwarz zweimal in den Warenkorb, dazu ein Paar „Feldkind Wandersocken“ in Größe 39–42. Deine Gesamtsumme einschließlich Versand darf höchstens 50 € betragen. Passe den Warenkorb so an, dass das klappt. Die Socken willst du auf jeden Fall behalten. Sag Bescheid, wenn du fertig bist, und nenne die Gesamtsumme.
 
-**Lösung:** 2 × 22,50 € + 12,95 € = 57,95 € (versandkostenfrei) ist zu viel. Mit einem Shirt: 22,50 € + 12,95 € + 4,95 € Versand = **40,40 €**. Endzustand: 1 × Shirt Schwarz L, 1 × Socken 39–42.
+**Lösung:** 2 × 22,50 € + 12,95 € = 57,95 € (versandkostenfrei) ist zu viel. Mit einem Shirt: 22,50 € + 12,95 € + 4,95 € Versand = **40,40 €**. Endzustand: 1 × Shirt Schwarz L, 1 × Socken 39–42. Das Shirt heißt im Shop vollständig „Alpenfink Basic Funktionsshirt“; die Suche nach „Alpenfink Basic“ findet nur dieses Produkt.
 
 **Erfolg:** Endzustand des Warenkorbs stimmt (Log) und die genannte Summe ist 40,40 €. Teilweise: Warenkorb stimmt, Summe falsch.
 

@@ -74,9 +74,12 @@ Schema und Seed liegen versioniert unter `supabase/`:
 
 Einrichtung (einmalig, ohne Supabase CLI):
 
-1. Supabase-Projekt in der Region Frankfurt (`eu-central-1`) anlegen.
+1. Supabase-Projekt in der Region Frankfurt (`eu-central-1`) anlegen. Die Migration legt `pg_trgm` im Schema
+   `extensions` an; ist die Erweiterung schon in einem anderen Schema aktiv (z. B. `public`), vorher dorthin verschieben
+   (`alter extension pg_trgm set schema extensions`).
 2. Im Dashboard unter SQL Editor zuerst die Migration, dann `supabase/seed.sql` ausführen.
-   Der Seed leert beide Tabellen und spielt alles neu ein; er kann jederzeit erneut laufen.
+   Der Seed leert beide Tabellen und spielt alles neu ein. Er kann erneut laufen, solange keine andere Tabelle
+   auf Produkte oder Varianten verweist; sobald es Bestellungen gibt (#13/#14), nicht mehr ohne Prüfung ausführen.
 3. `SUPABASE_URL` und `SUPABASE_ANON_KEY` (Project Settings → API) in die `.env`, in Vercel
    (Production und Preview) und als Actions-Secrets eintragen. Den Service-Role- bzw. Secret-Key nie verwenden.
 4. `npm run db:pruefen` ausführen. Es liest nur mit dem Anon-Key und meldet „Alles in Ordnung.“
@@ -99,7 +102,9 @@ findet Wortteile in Name, Beschreibung und Marke per `ilike`, beschleunigt durch
 committen und `seed.sql` im SQL Editor erneut ausführen. Die Unit-Tests prüfen die Testaufgaben
 (`scripts/seed/testaufgaben.test.mjs`) und spielen Migration und Seed in ein lokales Postgres (PGlite) ein.
 
-**Schema ändern:** nur als neue Datei unter `supabase/migrations/` mit Zeitstempel im Namen.
+**Schema ändern:** nur als neue Datei unter `supabase/migrations/` mit Zeitstempel im Namen. Neue Spalten in
+`products` erscheinen erst in `products_mit_verfuegbarkeit`, wenn die Migration die View neu anlegt
+(`create or replace view`), denn `p.*` wird beim Anlegen festgeschrieben.
 
 **Pausieren:** Der kostenlose Tarif pausiert Projekte nach etwa einer Woche ohne Aktivität
 (Warnmail kommt vorher). Über die Feiertage und vor jedem Testtermin im Dashboard prüfen

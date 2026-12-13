@@ -60,6 +60,7 @@ create index products_marke_trgm_idx on public.products using gin (marke extensi
 -- Verfügbarkeit --------------------------------------------------------------
 -- Ein Produkt ist verfügbar, wenn mindestens eine Variante Lagerbestand hat.
 -- security_invoker: Die View prüft die Rechte und RLS der aufrufenden Rolle.
+-- p.* wird beim Anlegen festgeschrieben: Neue Spalten in products erst nach create or replace view sichtbar.
 
 create view public.products_mit_verfuegbarkeit
 with (security_invoker = true) as
