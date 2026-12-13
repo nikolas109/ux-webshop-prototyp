@@ -1,0 +1,82 @@
+---
+// Gemeinsames Layout aller Seiten. Bewusst ohne Client-JavaScript:
+// Navigation und Suche sind normale Links bzw. ein GET-Formular.
+import '../styles/global.css';
+import {
+  FOOTER_HINWEIS,
+  SHOP_NAME,
+  bereinigterPfad,
+  seitenTitel,
+  warenkorbLinkText,
+} from '../lib/seite.js';
+
+/**
+ * @typedef {Object} Props
+ * @property {string} [titel] Seitentitel für <title>, ohne Shopnamen
+ * @property {string} [beschreibung] Inhalt von <meta name="description">
+ * @property {number} [warenkorbAnzahl] Anzahl der Artikel im Warenkorb
+ */
+const {
+  titel,
+  beschreibung = 'Prototyp eines Webshops für eine Studienarbeit. Es werden keine echten Bestellungen ausgeführt.',
+  warenkorbAnzahl = 0,
+} = Astro.props;
+
+// originPathname bleibt auch nach Astro.rewrite() die aufgerufene Adresse.
+const pfad = bereinigterPfad(Astro.originPathname);
+const suchbegriff = Astro.url.searchParams.get('q') ?? '';
+
+const navigation = [
+  { href: '/', text: 'Startseite' },
+  { href: '/produkte', text: 'Alle Produkte' },
+  { href: '/warenkorb', text: warenkorbLinkText(warenkorbAnzahl) },
+];
+---
+
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="description" content={beschreibung} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{seitenTitel(titel)}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#inhalt">
+      Zum Inhalt springen
+    </a>
+    <header class="kopf">
+      <div class="kopf__innen">
+        <a class="logo" href="/">
+          {SHOP_NAME}
+        </a>
+        <nav class="navigation" aria-label="Hauptnavigation">
+          <ul>
+            {navigation.map((eintrag) => (
+              <li>
+                <a href={eintrag.href} aria-current={pfad === eintrag.href ? 'page' : undefined}>
+                  {eintrag.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <form class="suche" role="search" action="/produkte" method="get">
+          <label for="suche-q">Produkte suchen</label>
+          <div class="suche__zeile">
+            <input id="suche-q" type="search" name="q" value={suchbegriff} autocomplete="off" />
+            <button type="submit">Suchen</button>
+          </div>
+        </form>
+      </div>
+    </header>
+    <main id="inhalt" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="fuss">
+      <p>{FOOTER_HINWEIS}.</p>
+    </footer>
+  </body>
+</html>

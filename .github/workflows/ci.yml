@@ -1,0 +1,46 @@
+name: CI
+
+# Prüft jeden Pull Request: Lint (ESLint und Prettier), Build, Unit-Tests
+# und den KI-Sicht-Check (Seiten ohne JavaScript, Kerninhalte im HTML).
+# Die End-to-End-Tests mit Browser laufen lokal mit npm run test:e2e.
+#
+# Supabase-Zugangsdaten kommen aus den Actions-Secrets SUPABASE_URL und SUPABASE_ANON_KEY
+# (Settings → Secrets and variables → Actions) und nur in die Schritte, die sie brauchen.
+# Bei Pull Requests aus Forks sind sie leer.
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruefen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Build
+        run: npm run build
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+      - name: Unit-Tests
+        run: npm run test
+      - name: KI-Sicht-Check
+        run: npm run check:ki
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
