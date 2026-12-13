@@ -16,9 +16,18 @@ export default [
   js.configs.recommended,
   ...astro.configs.recommended,
   {
+    files: ['**/*.{js,mjs}'],
     languageOptions: {
       ecmaVersion: 'latest',
       sourceType: 'module',
+      globals: { ...globals.node },
+    },
+  },
+  {
+    files: ['**/*.astro'],
+    languageOptions: {
+      // Astro erlaubt return im Frontmatter (z. B. Astro.rewrite, Astro.redirect).
+      parserOptions: { ecmaFeatures: { globalReturn: true } },
       globals: { ...globals.node, ...globals.browser },
     },
   },
