@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+Astro.response.status = 404;
+---
+
+<Layout titel="Seite nicht gefunden">
+  <h1>Seite nicht gefunden</h1>
+  <p>
+    Die Adresse <code>{Astro.url.pathname}</code> gibt es in diesem Shop nicht.
+  </p>
+  <ul>
+    <li>
+      <a href="/">Zur Startseite</a>
+    </li>
+    <li>
+      <a href="/produkte">Alle Produkte ansehen</a>
+    </li>
+  </ul>
+</Layout>

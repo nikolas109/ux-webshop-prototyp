@@ -1,0 +1,5 @@
+# Alle Seiten dürfen abgerufen werden, damit ChatGPT, Claude und andere
+# KI-Werkzeuge den Shop lesen können. Die Indexierung durch Suchmaschinen
+# verhindert stattdessen <meta name="robots" content="noindex"> in jeder Seite.
+User-agent: *
+Allow: /

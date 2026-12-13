@@ -1,0 +1,14 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const suchbegriff = (Astro.url.searchParams.get('q') ?? '').trim();
+const ueberschrift = suchbegriff ? `Suchergebnisse für „${suchbegriff}“` : 'Alle Produkte';
+---
+
+<Layout titel={ueberschrift}>
+  <h1>{ueberschrift}</h1>
+  <p class="hinweis">
+    Die Produktliste ist noch im Aufbau. Hier erscheinen bald alle Produkte mit Suche, Filtern und
+    Sortierung.
+  </p>
+</Layout>
