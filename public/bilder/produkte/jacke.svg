@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-labelledby="titel">
+  <title id="titel">Symbolbild Jacke</title>
+  <!-- Eigene Zeichnung für den UX-Webshop-Prototyp, Lizenz MIT (siehe docs/bildquellen.md) -->
+  <rect width="400" height="300" fill="#eef2f0"/>
+  <g fill="none" stroke="#2f4f4f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M160 50 L200 75 L240 50 L300 75 L340 200 L305 210 L280 130 L280 260 L120 260 L120 130 L95 210 L60 200 L100 75 Z" fill="#e7c3b8"/>
+    <path d="M200 75 L200 260"/>
+    <path d="M160 50 Q200 20 240 50"/>
+    <path d="M140 190 L175 190 M225 190 L260 190"/>
+  </g>
+</svg>

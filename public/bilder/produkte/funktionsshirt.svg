@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-labelledby="titel">
+  <title id="titel">Symbolbild Funktionsshirt</title>
+  <!-- Eigene Zeichnung für den UX-Webshop-Prototyp, Lizenz MIT (siehe docs/bildquellen.md) -->
+  <rect width="400" height="300" fill="#eef2f0"/>
+  <g fill="none" stroke="#2f4f4f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M165 55 Q200 80 235 55 L300 80 L335 140 L295 160 L275 125 L275 260 L125 260 L125 125 L105 160 L65 140 L100 80 Z" fill="#c9dbe8"/>
+    <path d="M165 55 Q200 95 235 55"/>
+    <path d="M150 170 L250 170 M150 200 L250 200" stroke-dasharray="4 14"/>
+  </g>
+</svg>

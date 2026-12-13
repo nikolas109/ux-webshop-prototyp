@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-labelledby="titel">
+  <title id="titel">Symbolbild Rucksack</title>
+  <!-- Eigene Zeichnung für den UX-Webshop-Prototyp, Lizenz MIT (siehe docs/bildquellen.md) -->
+  <rect width="400" height="300" fill="#eef2f0"/>
+  <g fill="none" stroke="#2f4f4f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M130 90 Q130 50 200 50 Q270 50 270 90 L280 250 Q280 265 265 265 L135 265 Q120 265 120 250 Z" fill="#cfe0c3"/>
+    <path d="M175 50 Q175 30 200 30 Q225 30 225 50"/>
+    <path d="M150 170 L250 170 L250 235 L150 235 Z"/>
+    <path d="M130 110 Q200 140 270 110"/>
+  </g>
+</svg>

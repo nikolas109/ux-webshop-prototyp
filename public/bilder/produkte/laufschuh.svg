@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-labelledby="titel">
+  <title id="titel">Symbolbild Laufschuh</title>
+  <!-- Eigene Zeichnung für den UX-Webshop-Prototyp, Lizenz MIT (siehe docs/bildquellen.md) -->
+  <rect width="400" height="300" fill="#eef2f0"/>
+  <g fill="none" stroke="#2f4f4f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M70 200 L90 120 Q100 105 120 115 L170 140 Q200 150 230 150 L300 160 Q340 168 340 200 Z" fill="#cfe3dc"/>
+    <path d="M60 215 L345 215"/>
+    <path d="M150 135 L140 160 M175 145 L165 170 M200 150 L190 175"/>
+    <path d="M70 200 Q200 190 340 200"/>
+  </g>
+</svg>
