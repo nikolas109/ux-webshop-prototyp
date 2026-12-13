@@ -1,8 +1,9 @@
 name: Board – In Progress
 
 # Setzt Issues auf dem Project Board auf "In Progress", sobald
-#  - ein Pull Request (auch als Draft) mit "Closes #nr" geöffnet/bearbeitet wird, oder
-#  - ein Issue jemandem zugewiesen wird.
+#  - ein offener Pull Request (auch als Draft) mit "Closes #nr" geöffnet/bearbeitet wird, oder
+#  - ein offenes Issue jemandem zugewiesen wird.
+# Geschlossene Issues bleiben unverändert (#28).
 # "Done" übernehmen die eingebauten Workflows des Boards.
 
 on:
@@ -21,8 +22,13 @@ concurrency:
 jobs:
   move:
     runs-on: ubuntu-latest
-    # Bei PRs aus Forks gibt es keine Secrets
-    if: github.event_name == 'issues' || github.event.pull_request.head.repo.full_name == github.repository
+    # Nur offene Issues und offene PRs: Sonst setzt z. B. das Bearbeiten eines gemergten PRs
+    # dessen bereits geschlossene Issues von "Done" zurück auf "In Progress" (#28).
+    # Bei PRs aus Forks gibt es keine Secrets.
+    if: >-
+      (github.event_name == 'issues' && github.event.issue.state == 'open') ||
+      (github.event_name == 'pull_request' && github.event.pull_request.state == 'open' &&
+      github.event.pull_request.head.repo.full_name == github.repository)
     steps:
       - uses: actions/checkout@v4
         with:
