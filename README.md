@@ -14,7 +14,7 @@ Produktliste mit Suche/Filter, Produktdetail, Warenkorb, Checkout (ohne echte Za
   ChatGPT und Claude führen im normalen Chat kein JavaScript aus und sehen so denselben Inhalt wie Menschen.
 - Hosting auf [Vercel](https://vercel.com) (Hobby) mit `@astrojs/vercel`, Funktionsregion `fra1` (Frankfurt).
   Merge in `main` → Live-Deployment, jeder Pull Request bekommt eine Vorschau-URL.
-- [Supabase](https://supabase.com) (Postgres, Region Frankfurt), Zugriff nur serverseitig (ab #8).
+- [Supabase](https://supabase.com) (Postgres, Region Frankfurt), Zugriff nur serverseitig über `src/lib/db.js`.
 - Tests: [Vitest](https://vitest.dev) (Unit), [Playwright](https://playwright.dev) mit [axe](https://github.com/dequelabs/axe-core) (End-to-End, Barrierefreiheit).
 - ESLint und Prettier.
 
@@ -31,15 +31,17 @@ npm run dev                        # http://localhost:4321
 
 ## Befehle
 
-| Befehl             | Zweck                                                                          |
-| ------------------ | ------------------------------------------------------------------------------ |
-| `npm run dev`      | lokaler Entwicklungsserver auf Port 4321                                       |
-| `npm run build`    | Produktions-Build für Vercel                                                   |
-| `npm run lint`     | ESLint und Prettier-Prüfung                                                    |
-| `npm run format`   | alle Dateien mit Prettier formatieren                                          |
-| `npm run test`     | Unit-Tests (Vitest)                                                            |
-| `npm run test:e2e` | Playwright: Seiten und Abläufe einmal mit, einmal ohne JavaScript, axe-Prüfung |
-| `npm run check:ki` | Seiten ohne JavaScript abrufen und prüfen, dass die Kerninhalte im HTML stehen |
+| Befehl                | Zweck                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| `npm run dev`         | lokaler Entwicklungsserver auf Port 4321                                              |
+| `npm run build`       | Produktions-Build für Vercel                                                          |
+| `npm run lint`        | ESLint und Prettier-Prüfung                                                           |
+| `npm run format`      | alle Dateien mit Prettier formatieren                                                 |
+| `npm run test`        | Unit-Tests (Vitest)                                                                   |
+| `npm run test:e2e`    | Playwright: Seiten und Abläufe einmal mit, einmal ohne JavaScript, axe-Prüfung        |
+| `npm run check:ki`    | Seiten ohne JavaScript abrufen und prüfen, dass die Kerninhalte im HTML stehen        |
+| `npm run db:seed-sql` | `supabase/seed.sql` aus `supabase/seed/produkte.mjs` neu erzeugen                     |
+| `npm run db:pruefen`  | eingerichtete Supabase-Datenbank mit dem Anon-Key prüfen (Daten, View, Suche, Rechte) |
 
 `test:e2e` und `check:ki` starten selbst einen lokalen Server und beenden ihn wieder.
 `check:ki` prüft mit URL auch eine laufende Instanz, z. B. die Vercel-Vorschau:
@@ -56,6 +58,57 @@ Vorlage: `.env.example`. Die `.env` wird nie committet.
 
 Beide nur serverseitig verwenden, nie mit `PUBLIC_`-Präfix, und nie den Service-Role-Key.
 Auf Vercel unter Project Settings → Environment Variables eintragen, für die GitHub Action als Repository-Secrets.
+Astro liest beide zur Laufzeit über `astro:env/server` (Schema in `astro.config.mjs`); fehlen sie,
+wirft `db()` den Fehler `DatenbankNichtKonfiguriert`. Bei neuen Supabase-Projekten heißt der Anon-Key
+„Publishable Key“ (`sb_publishable_…`); er kommt ebenfalls in `SUPABASE_ANON_KEY`.
+
+## Datenbank einrichten
+
+Schema und Seed liegen versioniert unter `supabase/`:
+
+| Datei                                           | Inhalt                                                               |
+| ----------------------------------------------- | -------------------------------------------------------------------- |
+| `supabase/migrations/20261214000000_schema.sql` | Tabellen, View, Indizes, Row Level Security, Rechte                  |
+| `supabase/seed/produkte.mjs`                    | Seed-Daten (Quelle), inkl. aller Produkte aus `docs/testaufgaben.md` |
+| `supabase/seed.sql`                             | daraus erzeugt mit `npm run db:seed-sql`, nicht von Hand ändern      |
+
+Einrichtung (einmalig, ohne Supabase CLI):
+
+1. Supabase-Projekt in der Region Frankfurt (`eu-central-1`) anlegen. Die Migration legt `pg_trgm` im Schema
+   `extensions` an; ist die Erweiterung schon in einem anderen Schema aktiv (z. B. `public`), vorher dorthin verschieben
+   (`alter extension pg_trgm set schema extensions`).
+2. Im Dashboard unter SQL Editor zuerst die Migration, dann `supabase/seed.sql` ausführen.
+   Der Seed leert beide Tabellen und spielt alles neu ein. Er kann erneut laufen, solange keine andere Tabelle
+   auf Produkte oder Varianten verweist; sobald es Bestellungen gibt (#13/#14), nicht mehr ohne Prüfung ausführen.
+3. `SUPABASE_URL` und `SUPABASE_ANON_KEY` (Project Settings → API) in die `.env`, in Vercel
+   (Production und Preview) und als Actions-Secrets eintragen. Den Service-Role- bzw. Secret-Key nie verwenden.
+4. `npm run db:pruefen` ausführen. Es liest nur mit dem Anon-Key und meldet „Alles in Ordnung.“
+
+Rechte zusätzlich im SQL Editor prüfen (erwartet: `false`, `true`, `false`):
+
+```sql
+select has_table_privilege('anon', 'public.products', 'INSERT'),
+       has_table_privilege('anon', 'public.products', 'SELECT'),
+       has_table_privilege('authenticated', 'public.products', 'SELECT');
+```
+
+**Schema:** `products` (Preis in Cent, `kategorie` als Schlüssel wie `rucksaecke`, Anzeigename in
+`src/lib/kategorien.js`), `product_variants` (Größe, Farbe, Lagerbestand, SKU; Produkte ohne Auswahl
+haben genau eine Variante ohne Größe und Farbe) und die View `products_mit_verfuegbarkeit`
+(Spalte `verfuegbar`: mindestens eine Variante hat Lagerbestand). Die Suche (`src/lib/suche.js`)
+findet Wortteile in Name, Beschreibung und Marke per `ilike`, beschleunigt durch `pg_trgm`.
+
+**Seed ändern:** `supabase/seed/produkte.mjs` anpassen, `npm run db:seed-sql` ausführen, beide Dateien
+committen und `seed.sql` im SQL Editor erneut ausführen. Die Unit-Tests prüfen die Testaufgaben
+(`scripts/seed/testaufgaben.test.mjs`) und spielen Migration und Seed in ein lokales Postgres (PGlite) ein.
+
+**Schema ändern:** nur als neue Datei unter `supabase/migrations/` mit Zeitstempel im Namen. Neue Spalten in
+`products` erscheinen erst in `products_mit_verfuegbarkeit`, wenn die Migration die View neu anlegt
+(`create or replace view`), denn `p.*` wird beim Anlegen festgeschrieben.
+
+**Pausieren:** Der kostenlose Tarif pausiert Projekte nach etwa einer Woche ohne Aktivität
+(Warnmail kommt vorher). Über die Feiertage und vor jedem Testtermin im Dashboard prüfen
+und `npm run db:pruefen` ausführen.
 
 ## Seiten und URL-Parameter
 
@@ -75,12 +128,10 @@ Zustand steht in der URL. Feste Parameter: `q` (Suchbegriff), `kategorie`, `mark
 Alle Seiten tragen `<meta name="robots" content="noindex">`. Die `robots.txt` sperrt bewusst nichts,
 damit ChatGPT und Claude die Seiten abrufen können.
 
-## Testaufgaben (geplant)
+## Testaufgaben
 
-1. Produkt finden
-2. Filter nutzen
-3. Produkt in den Warenkorb legen
-4. Checkout abschließen
+Die fünf Testaufgaben (A1 bis A5) mit Lösungen, Ablenkern und Messgrößen stehen in
+[`docs/testaufgaben.md`](docs/testaufgaben.md). Die Seed-Daten bilden sie genau ab.
 
 ## Arbeitsweise (Feature-Branch-Workflow)
 
@@ -109,7 +160,7 @@ Backlog → To Do → In Progress → Done
 
 - Neue Issues landen automatisch im Board (Workflow „Auto-add“ im Project).
 - `.github/workflows/ci.yml` führt bei jedem Pull Request `lint`, `build`, `test` und `check:ki` aus.
-  Benötigt die Repo-Secrets `SUPABASE_URL` und `SUPABASE_ANON_KEY` (ab #8).
+  Benötigt die Repo-Secrets `SUPABASE_URL` und `SUPABASE_ANON_KEY`.
 - `.github/workflows/board-in-progress.yml` setzt Issues auf **In Progress**, sobald ein PR (auch Draft) mit `Closes #nr` geöffnet oder ein Issue zugewiesen wird.
   Benötigt das Repo-Secret `PROJECT_TOKEN` (Classic PAT mit den Scopes `project` und `repo`).
 - **Done** setzen die eingebauten Board-Workflows beim Schließen des Issues bzw. Mergen des PRs.

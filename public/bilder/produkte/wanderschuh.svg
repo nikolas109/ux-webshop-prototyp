@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-labelledby="titel">
+  <title id="titel">Symbolbild Wanderschuh</title>
+  <!-- Eigene Zeichnung für den UX-Webshop-Prototyp, Lizenz MIT (siehe docs/bildquellen.md) -->
+  <rect width="400" height="300" fill="#eef2f0"/>
+  <g fill="none" stroke="#2f4f4f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M90 215 L95 80 L165 80 L175 140 Q200 150 240 155 L300 165 Q335 172 335 205 L335 215 Z" fill="#d9cfbf"/>
+    <path d="M80 230 L345 230 L345 215 L80 215 Z" fill="#2f4f4f"/>
+    <path d="M110 100 L150 100 M112 120 L155 120 M115 140 L160 140"/>
+  </g>
+</svg>

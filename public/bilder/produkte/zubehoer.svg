@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-labelledby="titel">
+  <title id="titel">Symbolbild Zubehör</title>
+  <!-- Eigene Zeichnung für den UX-Webshop-Prototyp, Lizenz MIT (siehe docs/bildquellen.md) -->
+  <rect width="400" height="300" fill="#eef2f0"/>
+  <g fill="none" stroke="#2f4f4f" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110 95 L150 95 L150 80 L170 80 L170 95 L190 95 L190 255 Q190 265 180 265 L120 265 Q110 265 110 255 Z" fill="#d6d9e6"/>
+    <path d="M110 140 L190 140 M110 220 L190 220"/>
+    <path d="M240 160 Q240 120 290 120 Q340 120 340 160"/>
+    <path d="M230 165 L350 165 L350 200 Q290 215 230 200 Z" fill="#e8dcc0"/>
+  </g>
+</svg>
