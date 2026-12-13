@@ -31,7 +31,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.PROJECT_TOKEN }}
           PROJECT_OWNER: nikolas109
-          PROJECT_NUMBER: "3"
+          PROJECT_NUMBER: '3'
           STATUS_NAME: In Progress
           REPO: ${{ github.repository }}
           PR_NUMBER: ${{ github.event.pull_request.number }}

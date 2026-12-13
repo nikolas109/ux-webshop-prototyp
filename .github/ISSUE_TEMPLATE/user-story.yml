@@ -1,7 +1,7 @@
 name: User Story
 description: Neue Funktion aus Nutzersicht
-title: "[Story] "
-labels: ["user-story"]
+title: '[Story] '
+labels: ['user-story']
 body:
   - type: textarea
     id: story
