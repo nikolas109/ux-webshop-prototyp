@@ -38,3 +38,14 @@ Backlog → To Do → In Progress → Done
 - `.github/workflows/board-in-progress.yml` setzt Issues auf **In Progress**, sobald ein PR (auch Draft) mit `Closes #nr` geöffnet oder ein Issue zugewiesen wird.
   Benötigt das Repo-Secret `PROJECT_TOKEN` (Classic PAT mit den Scopes `project` und `repo`).
 - **Done** setzen die eingebauten Board-Workflows beim Schließen des Issues bzw. Mergen des PRs.
+
+## Entwicklung mit Claude Code
+Das Repo enthält eine Agenten-Struktur für [Claude Code](https://claude.com/claude-code):
+
+- `CLAUDE.md`: Projektwissen, Regeln für UI/UX (Mensch und KI), Git-Workflow, Definition of Done
+- `.claude/agents/`: Subagenten `planer` (Umsetzungsplan), `tester` (Prüfungen) und `reviewer` (Abgleich mit Akzeptanzkriterien)
+- `.claude/skills/issue-umsetzen/`: Ablauf von Issue bis Pull Request
+- `.claude/settings.json`: erlaubte und verbotene Befehle, Hook zum Formatieren mit Prettier
+
+Ein Issue umsetzen: in Claude Code `/issue-umsetzen 9` eingeben. Der Agent legt den Branch an, plant, setzt um, testet, lässt reviewen und öffnet den Pull Request.
+Er mergt nie und pusht nie auf `main`; gemergt wird von Hand nach Blick in die Vercel-Vorschau.
